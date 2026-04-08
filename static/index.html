@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERCOT Real-Time Price Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-brand">
+    <span class="header-icon">&#9889;</span>
+    <div>
+      <h1>ERCOT REAL-TIME DASHBOARD</h1>
+      <span class="header-sub">Texas Wholesale Electricity Market</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="demo-badge" class="demo-badge" style="display:none">SIMULATION</div>
+    <div class="status-pill" id="conn-status">
+      <span class="status-dot" id="conn-dot"></span>
+      <span id="conn-label">Connecting…</span>
+    </div>
+    <div class="header-clock" id="clock">--:--:-- CST</div>
+  </div>
+</header>
+
+<!-- ── Stats row ───────────────────────────────────────────────────────────── -->
+<div class="stats-row">
+  <div class="stat-card" id="card-hub">
+    <div class="stat-label">HUB AVG (RT)</div>
+    <div class="stat-value" id="stat-hub">--</div>
+    <div class="stat-unit">$/MWh</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">24H LOW</div>
+    <div class="stat-value stat-low" id="stat-low">--</div>
+    <div class="stat-unit">$/MWh</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">24H HIGH</div>
+    <div class="stat-value stat-high" id="stat-high">--</div>
+    <div class="stat-unit">$/MWh</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">24H AVG</div>
+    <div class="stat-value" id="stat-avg">--</div>
+    <div class="stat-unit">$/MWh</div>
+  </div>
+  <div class="stat-card stat-card-alerts">
+    <div class="stat-label">ALERTS</div>
+    <div class="stat-value" id="stat-alerts">0</div>
+    <div class="stat-unit">configured</div>
+  </div>
+</div>
+
+<!-- ── Main panel: chart + price table ─────────────────────────────────────── -->
+<div class="main-grid">
+
+  <!-- Chart -->
+  <div class="panel chart-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">PRICE HISTORY</h2>
+      <div class="chart-controls">
+        <label class="ctrl-label">Window</label>
+        <select id="chart-window" onchange="setChartWindow(this.value)">
+          <option value="6">6 H</option>
+          <option value="12">12 H</option>
+          <option value="24" selected>24 H</option>
+        </select>
+        <span class="update-tag">Updated <span id="last-update">--</span></span>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="price-chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Settlement point table -->
+  <div class="panel sp-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">SETTLEMENT POINTS</h2>
+      <span class="panel-hint">Click row to toggle chart line</span>
+    </div>
+    <table class="sp-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Point</th>
+          <th>$/MWh</th>
+          <th>1H Chg</th>
+        </tr>
+      </thead>
+      <tbody id="sp-tbody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ── Bottom panel: alert config + log ────────────────────────────────────── -->
+<div class="bottom-grid">
+
+  <!-- Alert configuration -->
+  <div class="panel alert-cfg-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">CONFIGURE ALERTS</h2>
+    </div>
+
+    <form id="alert-form" onsubmit="submitAlert(event)" autocomplete="off">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Name</label>
+          <input id="f-name" type="text" placeholder="e.g. Hub Spike" required maxlength="60" />
+        </div>
+        <div class="form-group">
+          <label>Settlement Point</label>
+          <select id="f-sp"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group form-group-sm">
+          <label>Condition</label>
+          <select id="f-cond">
+            <option value="above">Above</option>
+            <option value="below">Below</option>
+          </select>
+        </div>
+        <div class="form-group form-group-sm">
+          <label>Threshold&nbsp;($/MWh)</label>
+          <input id="f-threshold" type="number" step="0.01" placeholder="200" required />
+        </div>
+        <div class="form-group form-group-sm">
+          <label>Cooldown&nbsp;(min)</label>
+          <input id="f-cooldown" type="number" value="15" min="1" max="1440" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">+ Create Alert</button>
+    </form>
+
+    <div class="alert-list-header">Active alerts</div>
+    <div id="alert-list" class="alert-list"></div>
+  </div>
+
+  <!-- Alert event log -->
+  <div class="panel alert-log-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">ALERT LOG</h2>
+      <button class="btn btn-xs" onclick="clearLogView()">Clear view</button>
+    </div>
+    <div id="event-log" class="event-log"></div>
+  </div>
+
+</div>
+
+<!-- ── Toast container ─────────────────────────────────────────────────────── -->
+<div id="toasts" class="toasts"></div>
+
+<!-- ── Scripts ─────────────────────────────────────────────────────────────── -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script src="/static/js/dashboard.js"></script>
+
+</body>
+</html>

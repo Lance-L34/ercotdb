@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(chmod:*)",
+      "Bash(cd:*)",
+      "Bash(python3 -m venv:*)",
+      "Bash(.venv/bin/pip install:*)",
+      "Bash(wsl --exec python3:*)",
+      "Bash(wsl python3:*)",
+      "Bash(wsl --exec bash -c \"cd /home/lclam/projects/ercotdb && python3 -m venv .venv && .venv/bin/pip install --quiet -r requirements.txt 2>&1 | tail -8 && echo ''Install OK''\")",
+      "Bash(wsl --exec bash -c \"sudo apt-get install -y python3.12-venv python3-pip 2>&1 | tail -5\":*)",
+      "Bash(wsl --exec bash -c \"pip3 install --quiet --user fastapi uvicorn[standard] websockets aiosqlite httpx python-dotenv 2>&1 | tail -5 && echo ''Packages installed''\")",
+      "Bash(wsl --exec bash -c \"python3 -m pip --version 2>&1 && python3 -m pip install --quiet --user fastapi ''uvicorn[standard]'' websockets aiosqlite httpx python-dotenv 2>&1 | tail -5 && echo ''Done''\")",
+      "Bash(wsl --exec bash -c \"curl -sS https://bootstrap.pypa.io/get-pip.py | python3 && echo ''pip installed''\")",
+      "Bash(wsl --exec bash -c \"curl -sS https://bootstrap.pypa.io/get-pip.py | python3 --break-system-packages && python3 -m pip install --user fastapi ''uvicorn[standard]'' websockets aiosqlite httpx python-dotenv 2>&1 | tail -5 && echo ''Done''\")",
+      "Bash(wsl --exec bash -c \"curl -sS https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py && python3 /tmp/get-pip.py --break-system-packages 2>&1 | tail -3 && echo ''pip ok''\")",
+      "Bash(wsl --exec bash -c \"python3 -m pip install --user fastapi ''uvicorn[standard]'' websockets aiosqlite httpx python-dotenv --break-system-packages 2>&1 | tail -5 && echo ''Packages installed''\")",
+      "Bash(wsl --exec bash:*)",
+      "Bash(find:*)"
+    ]
+  }
+}
